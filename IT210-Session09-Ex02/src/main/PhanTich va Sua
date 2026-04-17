@@ -1,0 +1,17 @@
+Lỗi xảy ra do cách sử dụng @CookieValue.
+Mặc định, thuộc tính này có required = true, nghĩa là Spring bắt buộc phải tìm thấy cookie guest_name trong request.
+Khi khách truy cập lần đầu, trình duyệt chưa có cookie này.
+Spring sẽ không truyền giá trị null vào biến guestName, mà ném ra MissingRequestCookieException ngay từ bước binding tham số.
+Do đó, method không được thực thi, và đoạn code if (guestName == null) bên trong hàm sẽ không bao giờ được chạy tới.
+Kết luận: Lỗi không nằm ở logic if, mà do Spring chặn request từ trước vì thiếu cookie bắt buộc.
+
+Sửa code
+@GetMapping("/")
+public String home(@CookieValue(value = "guest_name", required = false) String guestName,
+Model model) {
+if (guestName == null) {
+guestName = "Khách lạ";
+}
+model.addAttribute("message", "Chào mừng " + guestName);
+return "home";
+}
